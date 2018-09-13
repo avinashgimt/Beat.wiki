@@ -264,7 +264,7 @@ LOGIN();
     }
 
     private void Boy(String uname, String pass) {
-        String LOGIN_URL = "http://rajeshwaribsr.edulines.in/api/pos/mobile/poslogin" ;
+        String LOGIN_URL = "http://192.168.1.17:8089/api/pos/mobile/poslogin" ;
         String LOGIN_URL1 = LOGIN_URL + "/" + uname;
         String LOGIN_URL2 = LOGIN_URL1 + "/" + pass+"/"+"b";
 
