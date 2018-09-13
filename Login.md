@@ -1,274 +1,366 @@
-package eduline.avinash.resturent_new;
+package eduline.avinash.collage;
 
-import android.annotation.SuppressLint;
 import android.app.AlertDialog;
-import android.app.Dialog;
-import android.app.ProgressDialog;
 import android.content.Context;
 import android.content.DialogInterface;
 import android.content.Intent;
 import android.content.SharedPreferences;
-import android.content.res.ColorStateList;
-import android.graphics.Color;
-import android.graphics.drawable.RippleDrawable;
-import android.preference.PreferenceManager;
-import android.support.design.widget.Snackbar;
-import android.support.v7.app.AppCompatActivity;
+import android.net.ConnectivityManager;
+import android.net.NetworkInfo;
 import android.os.Bundle;
-import android.support.v7.widget.AppCompatButton;
-import android.text.TextUtils;
-import android.util.Log;
-import android.view.LayoutInflater;
-import android.view.MotionEvent;
+import android.support.v7.app.AppCompatActivity;
+import android.text.method.PasswordTransformationMethod;
 import android.view.View;
-import android.widget.ArrayAdapter;
+import android.view.View.OnClickListener;
 import android.widget.Button;
+import android.widget.CheckBox;
+import android.widget.CompoundButton;
 import android.widget.EditText;
-import android.widget.FrameLayout;
-import android.widget.LinearLayout;
-import android.widget.RadioButton;
-import android.widget.RelativeLayout;
-import android.widget.TextView;
 import android.widget.Toast;
 
 import com.android.volley.AuthFailureError;
 import com.android.volley.Request;
 import com.android.volley.RequestQueue;
 import com.android.volley.Response;
-import com.android.volley.RetryPolicy;
 import com.android.volley.VolleyError;
-import com.android.volley.VolleyLog;
-import com.android.volley.toolbox.JsonObjectRequest;
 import com.android.volley.toolbox.StringRequest;
 import com.android.volley.toolbox.Volley;
+import com.example.circulardialog.CDialog;
+import com.example.circulardialog.extras.CDConstants;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
-import com.scottyab.showhidepasswordedittext.ShowHidePasswordEditText;
+import com.victor.loading.book.BookLoading;
 
-import org.json.JSONArray;
-import org.json.JSONException;
-import org.json.JSONObject;
-
-import java.util.ArrayList;
+import java.util.Calendar;
 import java.util.HashMap;
 import java.util.Map;
-import java.util.jar.JarException;
 
-import cn.xm.weidongjian.progressbuttonlib.ProgressButton;
-import gr.escsoft.michaelprimez.searchablespinner.SearchableSpinner;
-import gr.escsoft.michaelprimez.searchablespinner.interfaces.OnItemSelectedListener;
 
-public class Admin_login extends AppCompatActivity {
-FrameLayout login;
-TextView Reg,forgetpass;
-    SharedPreferences vender,dboy;
-    private RippleDrawable rippleDrawable;
-    ProgressButton reges;
+
+public class Home extends AppCompatActivity {
+
+
     int count =0;
-    public SearchableSpinner Statelist,Citylist;
-    private RequestQueue mQueue;
-    ShowHidePasswordEditText showHidePasswordEditText;
-    String id=null;
-    private ArrayList<String> arrayList;
-    private ArrayList<String> arrayListCity;
-    private JSONArray result,cityserult;
-    public static final String   Cityid="CityId";
-    public static final String CityName ="CityName";
-    public static final String   Stateid="StateId";
-    public static final String JSON_ARRAY = "Result";
-    public static final String JSON_ARRAYCITY = "Result";
-    public static final String StateName ="StateName";
-    public static final String PREFS_NAME = "preferences";
-    private static final String PREF_PASSWORD = "Password";
-    private static final String PREF_UNAME = "Username";
+ public String x,y,z;
+
+    Button loginBtn;
+    EditText email, password, code;
     AlertDialog alertDialog1;
-    public String regId, x,y;
-    private static final String r1 = "r";
+    CheckBox showpassword;
+    final Calendar c = Calendar.getInstance();
+    final    int year = c.get(Calendar.YEAR);
+    // int YEAR=year-1;
+     final int month = c.get(Calendar.MONTH)+1;
+
+    //  final  int month = c.get(Calendar.MONTH);
+    final long day = c.get(Calendar.DAY_OF_MONTH);
+    CharSequence[] values = {" PRINCIPAL "," FACULTY "," STUDENT ","MANAGNMENT"};
+    public static final String PREFS_NAME = "preferences";
+    private static final String PREF_SCODE = "Code";
+    private static final String PREF_UNAME = "Username";
+    private static final String x1 = "x";
     private static final String y1 = "y";
+    private static final String PREF_PASSWORD = "Password";
+    private final String DefaultScodeValue = "";
+    public  String ScodeValue;
+
     private final String DefaultUnameValue = "";
     private String UnameValue;
 
     private final String DefaultPasswordValue = "";
     private String PasswordValue;
-    Dialog otpdialog, confirmDialog;
-    CharSequence[] values = {" Vendor "," Delivery Boy "};
-    private static final String TAG="event";
-    private  RequestQueue requestQueue;
-EditText u,ph,code,con,adds,emails,otp,firm,gst,prefix,edUsername,edPassword;
-    String val;
-TextView loginclick;
-    private static final String x1 = "x";
-    String firmname, name,phone,address,email,password,confirm,city,state;
-    String gstno=null;
-    String billprifix=null;
-    SharedPreferences settings;
-    @SuppressLint("WrongViewCast")
+    private BookLoading bookLoading;
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
-        setContentView(R.layout.activity_admin_login);
-        edUsername  = (EditText) findViewById(R.id.id);
-        vender = getSharedPreferences("login",MODE_PRIVATE);
-       dboy = getSharedPreferences("login",MODE_PRIVATE);
-        //rippleDrawable = (RippleDrawable) Reg.getBackground();
+        setContentView(R.layout.activity_home);
+        loginBtn = (Button) findViewById(R.id.loginBtn);
+        password = (EditText) findViewById(R.id.password);
+        code = (EditText) findViewById(R.id.spinner);
+        email = (EditText) findViewById(R.id.email);
 
-        showHidePasswordEditText = (ShowHidePasswordEditText) findViewById(R.id.passwordshow);
-        loginclick=(TextView)findViewById (R.id.loginclick);
-        login=(FrameLayout)findViewById(R.id.logo);
-forgetpass=(TextView)findViewById (R.id.forget);
-        arrayList = new ArrayList<String>();
-        arrayListCity= new ArrayList<String>();
-loginclick.setOnClickListener (new View.OnClickListener () {
-    @Override
-    public void onClick(View view) {
-        LOGIN ();
-    }
-});
-forgetpass.setOnClickListener (new View.OnClickListener () {
-    @Override
-    public void onClick(View view) {
-        Intent intent = new Intent(Admin_login.this,Forget_password.class);
 
-        startActivity(intent);
-    }
-});
-        otpdialog=new Dialog (this);
-        confirmDialog=new Dialog (this);
+        addListenerOnButton();
 
-Reg=(TextView)findViewById (R.id.reg);
+        bookLoading= (BookLoading) findViewById(R.id.bookloading);
+        bookLoading.setVisibility(View.GONE);
+        showpassword = (CheckBox) findViewById(R.id.showpassword);
+        showpassword.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
 
-Reg.setOnClickListener (new View.OnClickListener () {
-    @Override
-    public void onClick(View view) {
-        Intent intent = new Intent(Admin_login.this,VenderRegestration.class);
-
-        startActivity(intent);
-    }
-
-   
-});
-
-        login.setOnClickListener(new View.OnClickListener() {
             @Override
-            public void onClick(View view) {
-
-LOGIN();
-
+            public void onCheckedChanged(CompoundButton buttonView, boolean isChecked) {
+                if (isChecked)
+                    password.setTransformationMethod(null);
+                else
+                    password.setTransformationMethod(PasswordTransformationMethod.getInstance());
             }
         });
-        displayFirebaseRegId();
 
-    }
-
-    private void LOGIN() {
-        String uname  = edUsername.getText().toString();
-        String pass = showHidePasswordEditText.getText().toString();
-        if (TextUtils.isEmpty(uname)) {
-            edUsername.setError("Please enter your username");
-            edUsername.requestFocus();
-            return;
-        }
-        if (Validation.validateMaxItemName (uname)) {
-            edUsername.setError("Please enter your correct username");
-            edUsername.requestFocus();
-            return;
-        }
-//        if (Validation.validatePassword (password)) {
-//            edUsername.setError("Please enter your username");
-//            edUsername.requestFocus();
-//            return;
-//        }
-
-        if (TextUtils.isEmpty(pass)) {
-            showHidePasswordEditText.setError("Please enter your password");
-            showHidePasswordEditText.requestFocus();
-            return;
-        }
-        if (Validation.validatePassword (pass))
+        if(isConnectingToInternet(Home.this))
         {
-            showHidePasswordEditText.setError("Strength weak");
-            showHidePasswordEditText.requestFocus();
-            return;
+            // new CDialog (this).createAlert("NET CONNECTION ",
+//                CDConstants.WARNING,   // Type of dialog
+//                CDConstants.LARGE)    //  size of dialog
+//                .setAnimation(CDConstants.SCALE_FROM_BOTTOM_TO_TOP)
+//            //    .setBackgroundColor (Color.parseColor ("#FF192901"))
+//                //  Animation for enter/exit
+//                .setDuration(6000)   // in milliseconds
+//                .setTextSize(CDConstants.LARGE_TEXT_SIZE)  // CDConstants.LARGE_TEXT_SIZE, CDConstants.NORMAL_TEXT_SIZE
+//                .show();
+            //Toast.makeText(getApplicationContext(),"internet is available",Toast.LENGTH_LONG).show();
         }
-        if (Validation.validateMaxPassword  (pass)) {
-            showHidePasswordEditText.setError("Max 15 digit ");
-            showHidePasswordEditText.requestFocus();
-            return;
-        }
-
-//                if(uname.equals("avinash") && pass.equals("awasthi"))
-//                {
-//                    Intent intent = new Intent(Admin_login.this,User_Profile.class);
-//                    intent.putExtra("username",edUsername.getText().toString());
-//                    startActivity(intent);
-//                }
-        else
-        {
-            //Toast.makeText(Admin_login.this, "Invalid Usename password pair.", Toast.LENGTH_LONG).show();
-            CreateAlertDialogWithRadioButtonGroup(uname,pass);
+        else {
+             new CDialog (this).createAlert("NET CONNECTION ",
+                CDConstants.WARNING,   // Type of dialog
+                CDConstants.LARGE)    //  size of dialog
+                .setAnimation(CDConstants.SCALE_FROM_BOTTOM_TO_TOP)
+            //    .setBackgroundColor (Color.parseColor ("#FF192901"))
+                //  Animation for enter/exit
+                .setDuration(6000)   // in milliseconds
+                .setTextSize(CDConstants.LARGE_TEXT_SIZE)  // CDConstants.LARGE_TEXT_SIZE, CDConstants.NORMAL_TEXT_SIZE
+                .show();
         }
 
     }
-
-    private void displayFirebaseRegId() {
-        SharedPreferences pref = getApplicationContext().getSharedPreferences(Config.SHARED_PREF, 0);
-     regId = pref.getString("regId", null);
-        Log.e(TAG, "Firebase reg id: " + regId);
-        if (!TextUtils.isEmpty(regId))
+    public static boolean isConnectingToInternet(Context context)
+    {
+        ConnectivityManager connectivity =
+                (ConnectivityManager) context.getSystemService(
+                        Context.CONNECTIVITY_SERVICE);
+        if (connectivity != null)
         {
-
+            NetworkInfo[] info = connectivity.getAllNetworkInfo();
+            if (info != null)
+                for (int i = 0; i < info.length; i++)
+                    if (info[i].getState() == NetworkInfo.State.CONNECTED)
+                    {
+                        return true;
+                    }
         }
-        // Toast.makeText (this,"ID="+regId,Toast.LENGTH_SHORT).show ();
-        else
-        {
-
-        }
-           // Toast.makeText (this,"SORRY!",Toast.LENGTH_SHORT).show ();
+        return false;
     }
 
-    private void CreateAlertDialogWithRadioButtonGroup(final String uname, final String pass) {
+    public void addListenerOnButton() {
+        loginBtn.setOnClickListener(new OnClickListener() {
+            String emailid = email.getText().toString();
+            String pass = password.getText().toString();
+            String scode = code.getText().toString();
+                                        String uName = null;
+                                        String uPassword =null;
+            @Override
+            public void onClick(View v) {
+              STUDENT();
+             // CreateAlertDialogWithRadioButtonGroup();
+            }
+
+            public void CreateAlertDialogWithRadioButtonGroup(){
 
 
-        AlertDialog.Builder builder = new AlertDialog.Builder(Admin_login.this);
+                AlertDialog.Builder builder = new AlertDialog.Builder(Home.this);
 
-       // builder.setTitle("Select Your Choice");
+                builder.setTitle("Select Your Choice");
 
-        builder.setCancelable(false);
-        builder.setSingleChoiceItems(values, -1, new DialogInterface.OnClickListener() {
+builder.setCancelable(false);
+                builder.setSingleChoiceItems(values, -1, new DialogInterface.OnClickListener() {
 
-            public void onClick(DialogInterface dialog, int item) {
+                    public void onClick(DialogInterface dialog, int item) {
 
+bookLoading.setVisibility(View.VISIBLE);
 
+                        bookLoading.start();
+    switch (item) {
+        case 0:
 
+            PRINCIPLE();
 
-                switch (item) {
-                    case 0:
+            break;
+        case 1:
 
-                        Login (uname,pass);
+            FACULTY();
+            break;
+        case 2:
 
-                        break;
-                    case 1:
+            STUDENT();
+            break;
+        case 3:
 
-                        Boy(uname,pass);
-                        break;
-
+            MANAGNMENT();
+            break;
+//        case 4:
 //
-                }
-                alertDialog1.dismiss();
+//            EDUCARE();
+    }
+
+                        alertDialog1.dismiss();
+                    }
+                });
+                alertDialog1 = builder.create();
+                alertDialog1.show();
 
             }
-        });
-        alertDialog1 = builder.create();
-        alertDialog1.show();
+        }
+            );
+    }
+
+    @Override
+    public void onBackPressed() {
+
+        Intent startMain = new Intent(Intent.ACTION_MAIN);
+        startMain.addCategory(Intent.CATEGORY_HOME);
+       // startMain.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        startActivity(startMain);
+    }
+
+    @Override
+    public void onPause() {
+
+        super.onPause();
+        savePreferences();
+    }
+
+    private void savePreferences() {
+        SharedPreferences settings = getSharedPreferences(PREFS_NAME,
+                Context.MODE_PRIVATE);
+        SharedPreferences.Editor editor = settings.edit();
+
+        // Edit and commit
+        ScodeValue = code.getText().toString();
+        UnameValue = email.getText().toString();
+        PasswordValue = password.getText().toString();
+
+        editor.remove(PREF_SCODE);
+        editor.remove(PREF_UNAME);
+        editor.remove(PREF_PASSWORD);
+//        System.out.println("onPause save password: " + ScodeValue);
+//        System.out.println("onPause save name: " + UnameValue);
+//        System.out.println("onPause save password: " + PasswordValue);
+        editor.putString(PREF_SCODE, ScodeValue);
+        editor.putString(PREF_UNAME,UnameValue);
+        editor.putString(PREF_PASSWORD, PasswordValue);
+
+        editor.putString(y1,y);
+
+        // editor.clear();
+        editor.commit();
 
     }
 
-    private void Boy(String uname, String pass) {
-        String LOGIN_URL = "http://192.168.1.17:8089/api/pos/mobile/poslogin" ;
-        String LOGIN_URL1 = LOGIN_URL + "/" + uname;
-        String LOGIN_URL2 = LOGIN_URL1 + "/" + pass+"/"+"b";
+    @Override
+    public void onResume() {
+        super.onResume();
+        loadPreferences();
+    }
 
-        StringRequest stringRequest = new StringRequest(Request.Method.GET, LOGIN_URL2, new Response.Listener<String>() {
+    public  void  loadPreferences() {
+        SharedPreferences settings = getSharedPreferences(PREFS_NAME,
+                Context.MODE_PRIVATE);
+
+        ScodeValue = settings.getString(PREF_SCODE, ScodeValue);
+        UnameValue = settings.getString(PREF_UNAME,UnameValue);
+        PasswordValue = settings.getString(PREF_PASSWORD,PasswordValue);
+       x = settings.getString(x1,x);
+        y = settings.getString(y1,y);
+        code.setText(ScodeValue);
+        email.setText(UnameValue);
+        password.setText(PasswordValue);
+//        System.out.println("onResume load name: " +ScodeValue );
+//        System.out.println("onResume load name: " + UnameValue );
+//        System.out.println("onResume load password: " + PasswordValue );
+//        Intent intent = new Intent(getApplicationContext(),Profile.class);
+//        intent.putExtra("obj", x);
+//        intent.putExtra("obj2", y);
+//        startActivity(intent);
+
+    }
+
+public  void PRINCIPLE()
+{
+
+
+    String LOGIN_URL = "http://192.168.1.17:8089/api/android/mobile/applogin/" + code.getText().toString();
+                String LOGIN_URL1 = LOGIN_URL + "/" + email.getText().toString();
+                String LOGIN_URL2 = LOGIN_URL1 + "/" + password.getText().toString();
+    String LOGIN_URL3= LOGIN_URL2+"/"+"Principal";
+
+                StringRequest stringRequest = new StringRequest(Request.Method.GET, LOGIN_URL3, new Response.Listener<String>() {
+
+
+
+                    @Override
+                    public void onResponse(String response) {
+
+                        GsonBuilder builder = new GsonBuilder();
+                        Gson mGson = builder.create();
+                        DemoModel demoModel = mGson.fromJson(response, DemoModel.class);
+                        String status = demoModel.get$id();
+                        //String status=demoModel.get$message();
+                        if (status.equals("1")) {
+                            String schandstu = demoModel.getMessage();
+                            String[] sch = schandstu.split("/");
+                            String schoolId = sch[0];
+                            String studentId = sch[1];
+                            String acedmeyId = sch[2];
+                            z=acedmeyId;
+                            x = schoolId;
+                            y = studentId;
+
+SHARE(x, y, z);
+                            Intent intent = new Intent(Home.this, PrincipalNew.class);
+                            intent.putExtra("obj", x);
+                            intent.putExtra("obj2", y);
+                            startActivity(intent);
+
+                            finish();
+
+                             //Toast.makeText(Home.this,schoolId+" and "+studentId, Toast.LENGTH_SHORT).show();
+                        }
+                    }
+                }, new Response.ErrorListener() {
+                    @Override
+                    public void onErrorResponse(VolleyError error) {
+
+
+                        if (count==0)
+                        { count=count+1;
+                            Toast.makeText(Home.this, "Please click again....", Toast.LENGTH_SHORT).show();
+                        }
+                        else
+
+                        if (count>0){
+                            Toast.makeText(Home.this, "Wrong Cridential....", Toast.LENGTH_SHORT).show();
+                        }
+
+                       count=count+1;
+                        bookLoading.setVisibility(View.GONE);
+                    }
+
+                }) {
+                    @Override
+                    public Map<String, String> getHeaders() throws AuthFailureError {
+                        HashMap<String, String> headers = new HashMap<String, String>();
+
+                        headers.put("edulineApiKey", "ad65n562dc5t48i4edc49k93s278e370c59a08t:9k93s278e370c59a08tad65n562dc5t48i4edc4");
+
+                        return headers;
+                    }
+
+                };
+                RequestQueue requestQueue = Volley.newRequestQueue(Home.this);
+                requestQueue.add(stringRequest);
+}
+
+
+
+    public void FACULTY()
+    {
+        String LOGIN_URL = "http://192.168.1.17:8089/api/android/mobile/applogin/" + code.getText().toString();
+        String LOGIN_URL1 = LOGIN_URL + "/" + email.getText().toString();
+        String LOGIN_URL2 = LOGIN_URL1 + "/" + password.getText().toString();
+        String LOGIN_URL3= LOGIN_URL2+"/"+  "Teacher";
+        StringRequest stringRequest = new StringRequest(Request.Method.GET, LOGIN_URL3, new Response.Listener<String>() {
+
+
+
             @Override
             public void onResponse(String response) {
 
@@ -277,47 +369,42 @@ LOGIN();
                 DemoModel demoModel = mGson.fromJson(response, DemoModel.class);
                 String status = demoModel.get$id();
                 //String status=demoModel.get$message();
-                if (status.equals("1"))
-                {
+                if (status.equals("1")) {
                     String schandstu = demoModel.getMessage();
                     String[] sch = schandstu.split("/");
                     String schoolId = sch[0];
                     String studentId = sch[1];
+                    String acedmeyId = sch[2];
+                    z=acedmeyId;
                     x = schoolId;
                     y = studentId;
-                    dboy.edit().putBoolean("logged_in",true).apply();
-                    Intent intent = new Intent(Admin_login.this,Check.class);
+                    SHARE(x, y, z);
+                    Intent intent = new Intent(Home.this, Faculty.class);
                     intent.putExtra("obj", x);
-                    //intent.putExtra("obj2", y);
+                    intent.putExtra("obj2", y);
                     startActivity(intent);
 
                     finish();
 
-                    //Toast.makeText(Admin_login.this,schandstu, Toast.LENGTH_SHORT).show();
-                    //storing the user in shared preferences
-                    store(x);
+                    //Toast.makeText(Home.this,schoolId+" and "+studentId, Toast.LENGTH_SHORT).show();
                 }
-
             }
         }, new Response.ErrorListener() {
             @Override
             public void onErrorResponse(VolleyError error) {
 
-
                 if (count==0)
-                { count=count+1;
-                    Toast.makeText(Admin_login.this, "Connection error!", Toast.LENGTH_SHORT).show();
+                {
+                    Toast.makeText(Home.this, "Please click again....", Toast.LENGTH_SHORT).show();
                 }
                 else
 
                 if (count>0){
-                    Toast.makeText(Admin_login.this, "Wrong Cridential....", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(Home.this, "Wrong Cridential....", Toast.LENGTH_SHORT).show();
                 }
-
                 count=count+1;
-                //   bookLoading.setVisibility(View.GONE);
+                bookLoading.setVisibility(View.GONE);
             }
-
         }) {
             @Override
             public Map<String, String> getHeaders() throws AuthFailureError {
@@ -329,72 +416,64 @@ LOGIN();
             }
 
         };
-        RequestQueue requestQueue = Volley.newRequestQueue(Admin_login.this);
+        RequestQueue requestQueue = Volley.newRequestQueue(Home.this);
         requestQueue.add(stringRequest);
-
     }
-
-    private void Login(String uname, String pass)
+    public void STUDENT()
     {
-        String LOGIN_URL = "http://rajeshwaribsr.edulines.in/api/pos/mobile/poslogin" ;
-        String LOGIN_URL1 = LOGIN_URL + "/" + uname;
-        String LOGIN_URL2 = LOGIN_URL1 + "/" + pass+"/"+"a";
+        bookLoading.setVisibility(View.VISIBLE);
+        bookLoading.start();
+        String LOGIN_URL = "http://192.168.1.17:8089/api/android/mobile/applogin/" + code.getText().toString();
+        String LOGIN_URL1 = LOGIN_URL + "/" + email.getText().toString();
+        String LOGIN_URL2 = LOGIN_URL1 + "/" + password.getText().toString();
+        String LOGIN_URL3= LOGIN_URL2+"/"+  "Student";
+        StringRequest stringRequest = new StringRequest(Request.Method.GET, LOGIN_URL3, new Response.Listener<String>() {
 
-        StringRequest stringRequest = new StringRequest(Request.Method.GET, LOGIN_URL2, new Response.Listener<String>() {
+
+
             @Override
             public void onResponse(String response) {
-                try {
-                    GsonBuilder builder = new GsonBuilder();
-                    Gson mGson = builder.create();
-                    DemoModel demoModel = mGson.fromJson(response, DemoModel.class);
-                    String status = demoModel.get$id();
 
-                    String message=demoModel.getMessage ();
-
-                        if (status.equals("1")) {
-                            message = demoModel.getMessage();
-                            String[] sch = message.split("/");
-                            String schoolId = sch[0];
-                            String studentId = sch[1];
-                            x = schoolId;
-                            y = studentId;
-                            vender.edit().putBoolean("logged_out",true).apply();
-                            Intent intent = new Intent(Admin_login.this,User_Dashbord.class);
-                            intent.putExtra("obj", x);
-                            startActivity(intent);
-
-                            finish();
-
-                            //  Toast.makeText(Admin_login.this,schandstu, Toast.LENGTH_SHORT).show();
-                            //storing the user in shared preferences
-                            store(x);
-                        }
-                } catch (Exception e) {
-                    Toast.makeText(Admin_login.this,"Please contact us to login!", Toast.LENGTH_LONG).show();
-                    Intent intent=new Intent(Admin_login.this,About_us.class);
+                GsonBuilder builder = new GsonBuilder();
+                Gson mGson = builder.create();
+                DemoModel demoModel = mGson.fromJson(response, DemoModel.class);
+                String status = demoModel.get$id();
+                //String status=demoModel.get$message();
+                if (status.equals("1")) {
+                    String schandstu = demoModel.getMessage();
+                    String[] sch = schandstu.split("/");
+                    String schoolId = sch[0];
+                    String studentId = sch[1];
+                    String acedmeyId = sch[2];
+                    z=acedmeyId;
+                    x = schoolId;
+                    y = studentId;
+                    SHARE(x,y,z);
+                    Intent intent = new Intent(Home.this, Homee.class);
+                    intent.putExtra("obj", x);
+                    intent.putExtra("obj2", y);
                     startActivity(intent);
-                    e.printStackTrace ();
+                    finish();
+
+                    //Toast.makeText(Home.this,schoolId+" and "+studentId, Toast.LENGTH_SHORT).show();
                 }
             }
         }, new Response.ErrorListener() {
             @Override
             public void onErrorResponse(VolleyError error) {
 
-
                 if (count==0)
-                { count=count+1;
-                    Toast.makeText(Admin_login.this, "Please click again....", Toast.LENGTH_SHORT).show();
+                {
+                    Toast.makeText(Home.this, "Please click again....", Toast.LENGTH_SHORT).show();
                 }
                 else
 
                 if (count>0){
-                    Toast.makeText(Admin_login.this, "Wrong Cridential....", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(Home.this, "Wrong Cridential....", Toast.LENGTH_SHORT).show();
                 }
-
                 count=count+1;
-             //   bookLoading.setVisibility(View.GONE);
+                bookLoading.setVisibility(View.GONE);
             }
-
         }) {
             @Override
             public Map<String, String> getHeaders() throws AuthFailureError {
@@ -406,367 +485,64 @@ LOGIN();
             }
 
         };
-        RequestQueue requestQueue = Volley.newRequestQueue(Admin_login.this);
+        RequestQueue requestQueue = Volley.newRequestQueue(Home.this);
         requestQueue.add(stringRequest);
     }
-
-    private void store(String x) {
-        SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences (this);
-        SharedPreferences.Editor editor = preferences.edit();
-        editor.putString(x1,x);
-        editor.apply();
-    }
-
-    public void Registration() {
-        TextView txtclose;
-      //  RelativeLayout rip;
-
-        //Creating a view to get the dialog box
-       // View confirmDialog = li.inflate(R.layout.regestration_dialog, null);
-       confirmDialog.setContentView(R.layout.regestration_dialog);
-      // rip=(RelativeLayout)confirmDialog.findViewById (R.id.Rip);
-        txtclose =(TextView) confirmDialog.findViewById(R.id.close);
-        u=(EditText)confirmDialog.findViewById (R.id.user);
-       ph=(EditText)confirmDialog.findViewById (R.id.phone);
-        code=(EditText)confirmDialog.findViewById (R.id.password);
-       firm=(EditText)confirmDialog.findViewById (R.id.firm);
-       gst=(EditText)confirmDialog.findViewById (R.id.GSTNo);
-        Statelist=(SearchableSpinner)confirmDialog.findViewById(R.id.item);
-        Citylist=(SearchableSpinner)confirmDialog.findViewById(R.id.city);
-        con=(EditText)confirmDialog.findViewById (R.id.confirm);
-        adds=(EditText)confirmDialog.findViewById (R.id.added);
-       emails=(EditText)confirmDialog.findViewById (R.id.email);
-
-       confirmDialog.show ();
-reges=(ProgressButton)confirmDialog.findViewById (R.id.regs);
-reges.setOnClickListener (new View.OnClickListener () {
-    @Override
-    public void onClick(View view) {
-
-        REG();
-
-    }
-});
-        txtclose.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                confirmDialog.dismiss();
-            }
-        });
-        Statelist.setOnItemSelectedListener(new OnItemSelectedListener () {
-            @Override
-            public void onItemSelected(View view, int position, long id) {
-              //  Statelist_pogition(position);
-                // getvalue(position);
-                // StudentList(position);
-                CityList();
-                //  dialog.show ();
-            }
-
-            @Override
-            public void onNothingSelected() {
-
-            }
-        });
-        Citylist.setOnItemSelectedListener(new OnItemSelectedListener () {
-            @Override
-            public void onItemSelected(View view, int position, long id) {
-                Cityist_pogition(position);
-                // getvalue(position);
-                // StudentList(position);
-
-                // dialog.show ();
-            }
-
-            @Override
-            public void onNothingSelected()
-            {
-
-            }
-        });
-    }
+    public void MANAGNMENT()
+    {
+        String LOGIN_URL = "http://192.168.1.17:8089/api/android/mobile/applogin/" + code.getText().toString();
+        String LOGIN_URL1 = LOGIN_URL + "/" + email.getText().toString();
+        String LOGIN_URL2 = LOGIN_URL1 + "/" + password.getText().toString();
+        String LOGIN_URL3= LOGIN_URL2+"/"+  "Manager";
+        StringRequest stringRequest = new StringRequest(Request.Method.GET, LOGIN_URL3, new Response.Listener<String>() {
 
 
 
-
-
-    private void CityList() {
-        String filter_url="http://rajeshwaribsr.edulines.in/api/pos/mobile/cityinfo/"+id;
-
-        StringRequest stringRequest = new StringRequest(Request.Method.GET,filter_url,
-                new Response.Listener<String>() {
-                    @Override
-                    public void onResponse(String response) {
-                        JSONObject j = null;
-                        try {
-                            j = new JSONObject(response);
-                            cityserult = j.getJSONArray(JSON_ARRAYCITY);
-                            City(cityserult);
-                        } catch (JSONException e) {
-                            e.printStackTrace();
-                        }
-
-                    }
-                },
-                new Response.ErrorListener() {
-                    @Override
-                    public void onErrorResponse(VolleyError error) {
-
-                    }
-                })
-        {
-            @Override
-            public Map<String, String> getHeaders() throws AuthFailureError {
-                HashMap<String, String> headers = new HashMap<String, String>();
-
-                headers.put("edulineApiKey", "ad65n562dc5t48i4edc49k93s278e370c59a08t:9k93s278e370c59a08tad65n562dc5t48i4edc4");
-
-                return headers;
-            }
-
-        } ;
-
-        RequestQueue requestQueue = Volley.newRequestQueue(this);
-        requestQueue.add(stringRequest);
-
-    }
-    private void City(JSONArray j) {
-        arrayListCity.clear ();
-        for (int i = 0; i < j.length(); i++)
-            try {
-                JSONObject json = j.getJSONObject (i);
-                arrayListCity.add (json.getString (CityName));
-
-            } catch (JSONException e) {
-                e.printStackTrace ();
-            }
-        // arrayList.add(0,"Select Employee");
-        Citylist.setAdapter(new ArrayAdapter<String> (Admin_login.this, android.R.layout.simple_spinner_dropdown_item, arrayListCity));
-
-
-    }
-
-    private String Cityist_pogition(int position) {
-
-        try {
-            //Getting object of given index
-            JSONObject json = result.getJSONObject(position);
-            //Fetching name from that object
-            id = json.getString(Cityid);
-        } catch (JSONException e) {
-            e.printStackTrace();
-        }
-        //Returning the name
-        return id;
-    }
-
-    public void otp() {
-
-        AppCompatButton confirm;
-        otpdialog.setContentView(R.layout.otp_dialog);
-        otp=(EditText)otpdialog.findViewById (R.id.editTextOtp);
-        otpdialog.show ();
-
-        confirm=(AppCompatButton)otpdialog.findViewById (R.id.buttonConfirm);
-confirm.setOnClickListener (new View.OnClickListener () {
-    @Override
-    public void onClick(View view) {
-
-        String otptext =otp.getText().toString();
-        if (TextUtils.isEmpty(otptext)) {
-            otp.setError("Please enter your name");
-            otp.requestFocus();
-            return;
-        }
-        String     match=otp.getText().toString();
-        check(match);
-        otpdialog.dismiss ();
-    }
-});
-
-    }
-
-    public void check(String match) {
-        View view = null;
-        int gen_otp=Integer.parseInt (match);
-        int mat_ptp=Integer.parseInt (val);
-        if(gen_otp==mat_ptp)
-        {
-            Toast.makeText (Admin_login.this,  "match",Toast.LENGTH_SHORT).show ();
-            reges.startRotate ();
-           // volleycall();
-
-        }
-
-    }
-
-   public void REG() {
-        name = u.getText().toString();
-
-        phone= ph.getText().toString();
-        address = adds.getText().toString();
-        email = emails.getText().toString();
-         password = code.getText().toString().trim ();
-        confirm = con.getText().toString().trim ();
-       firmname = firm.getText().toString().trim ();
-       gstno = gst.getText().toString().trim ();
-      // billprifix =prefix.getText().toString().trim ();
-        if (TextUtils.isEmpty(name)) {
-            u.setError("Please enter your Firm Name");
-            u.requestFocus();
-            return;
-                   }
-       if (TextUtils.isEmpty(CityName)) {
-           Toast.makeText (Admin_login.this,  "Select City",Toast.LENGTH_SHORT).show ();
-           return;
-       }
-        if (TextUtils.isEmpty(phone)) {
-            ph.setError("Please enter your Address");
-            ph.requestFocus();
-        return;
-        }
-
-        if (!Validation.validateMinGST (address)) {
-            adds.setError("wrong pattern");
-            adds.requestFocus();
-            return;
-        }
-       if (!Validation.validateEmail (gstno)) {
-           gst.setError("Wrong Email Id");
-
-           gst.requestFocus();
-        return;
-       }
-
-        if (TextUtils.isEmpty(email)) {
-            emails.setError("Enter your  Name");
-            emails.requestFocus();
-        return;
-        }
-        if (TextUtils.isEmpty(password))
-        {
-           code.setError("Please enter your password");
-            code.requestFocus();
-            return;
-        }
-       if (Validation.validateMinMobile (firmname))
-       {
-           firm.setError("Please enter your Contact No");
-           firm.requestFocus();
-           return;
-       }
-       if (Validation.validateMaxMobile (firmname))
-       {
-           firm.setError("Please enter your Contact No");
-           firm.requestFocus();
-           return;
-       }
-        if (Validation.validatePassword (password))
-        {
-            code.setError("Short Password");
-            code.requestFocus();
-            return;
-        }
-        if(!password.equals(confirm)) {
-            con.setError("Confirm Password");
-            con.requestFocus();
-            return;
-            //Set Message that password is not equal
-        }
-       if(name.equals("") || phone.equals("") || address.equals("")||gstno.equals("")||email.equals("")||password.equals("")||firmname.equals("")||confirm.equals(""))
-       {
-           Toast.makeText(Admin_login.this,"Fields Must Not Be Blank",Toast.LENGTH_SHORT).show();
-       }
-        else
-        {
-            generatePIN(phone);
-            otp();
-            //volleycall(name,phone,address,email,password,view);
-        }
-
-    }
-
-   public void generatePIN(String phone) {
-
-        val = ""+((int)(Math.random()*9000)+1000);
-       Toast.makeText (Admin_login.this,  val,Toast.LENGTH_SHORT).show ();
-
-
-       String msg="This is your FOOD HUT  OTP - "+val+" Regarding booking.";
-       String url ="http://sms.edulinesoftech.com/sendsms.jsp?user=demoedu&password=demoedu&mobiles="+phone+"&sms="+msg+"&senderid=WEBEDU";
-       StringRequest stringRequest = new StringRequest(Request.Method.GET,url, new Response.Listener<String>() {
-           @Override
-           public void onResponse(String response) {
-               try{
-                   JSONObject jsonObject=new JSONObject(response);
-                   Toast.makeText (Admin_login.this, "success",Toast.LENGTH_SHORT).show ();
-
-
-
-
-               }catch (JSONException e)
-               {e.printStackTrace();}
-               //  progressBar.setVisibility(View.GONE);
-
-//
-           }
-       }, new Response.ErrorListener() {
-           @Override
-           public void onErrorResponse(VolleyError error) {
-               Toast.makeText(Admin_login.this, "back to home", Toast.LENGTH_SHORT).show();
-               //   dialog.dismiss();
-           }
-       }
-       )
-       {
-           @Override
-           public Map<String, String> getHeaders() throws AuthFailureError {
-               HashMap<String, String> headers = new HashMap<String, String>();
-
-               headers.put("edulineApiKey", "ad65n562dc5t48i4edc49k93s278e370c59a08t:9k93s278e370c59a08tad65n562dc5t48i4edc4");
-
-               return headers;
-           }
-
-       } ;
-
-       ;
-       RequestQueue requestQueue = Volley.newRequestQueue(Admin_login.this);
-
-
-       requestQueue.add(stringRequest);
-
-   }
-
-   private void OTP(String phone,String val) {
-        String mob="8303293579";
-        String msg="This is your FOOD HUT  OTP - "+val+" Regarding booking.";
-        String url = "http://sms.edulinesoftech.com/sendsms.jsp?user=demoedu&password=demoedu&mobiles="+ phone +"&sms="+ msg+"&senderid=WEBEDU";
-        StringRequest stringRequest = new StringRequest(Request.Method.GET,url, new Response.Listener<String>() {
             @Override
             public void onResponse(String response) {
-                try{
-                    JSONObject jsonObject=new JSONObject(response);
-                    Toast.makeText (Admin_login.this, "success",Toast.LENGTH_SHORT).show ();
 
+                GsonBuilder builder = new GsonBuilder();
+                Gson mGson = builder.create();
+                DemoModel demoModel = mGson.fromJson(response, DemoModel.class);
+                String status = demoModel.get$id();
+                //String status=demoModel.get$message();
+                if (status.equals("1")) {
+                    String schandstu = demoModel.getMessage();
+                    String[] sch = schandstu.split("/");
+                    String schoolId = sch[0];
+                    String studentId = sch[1];
+                    String acedmeyId = sch[2];
+                    z=acedmeyId;
+                    x = schoolId;
+                    y = studentId;
+                    SHARE(x, y, z);
+                    Intent intent = new Intent(Home.this, Mnagment.class);
+                    intent.putExtra("obj", x);
+                    intent.putExtra("obj2", y);
+                    startActivity(intent);
 
+                    finish();
 
-
-                }catch (JSONException e)
-                {e.printStackTrace();}
-                //  progressBar.setVisibility(View.GONE);
-
-//
+                    //Toast.makeText(Home.this,schoolId+" and "+studentId, Toast.LENGTH_SHORT).show();
+                }
             }
         }, new Response.ErrorListener() {
             @Override
             public void onErrorResponse(VolleyError error) {
-                Toast.makeText(Admin_login.this, "back to home", Toast.LENGTH_SHORT).show();
-                //   dialog.dismiss();
+
+                if (count==0)
+                {
+                    Toast.makeText(Home.this, "Please click again....", Toast.LENGTH_SHORT).show();
+                }
+                else
+
+                if (count>0){
+                    Toast.makeText(Home.this, "Wrong Cridential....", Toast.LENGTH_SHORT).show();
+                }
+                count=count+1;
+                bookLoading.setVisibility(View.GONE);
             }
-        }
-        )
-        {
+        }) {
             @Override
             public Map<String, String> getHeaders() throws AuthFailureError {
                 HashMap<String, String> headers = new HashMap<String, String>();
@@ -776,164 +552,93 @@ confirm.setOnClickListener (new View.OnClickListener () {
                 return headers;
             }
 
-        } ;
-
-        ;
-        RequestQueue requestQueue = Volley.newRequestQueue(Admin_login.this);
-
-
+        };
+        RequestQueue requestQueue = Volley.newRequestQueue(Home.this);
         requestQueue.add(stringRequest);
+    }
+    private void SHARE(String x, String y, String z) {
+
+        SharedPreferences pref = getApplicationContext().getSharedPreferences(Config.SCHOOL_ID, 0);
+        SharedPreferences.Editor editor = pref.edit();
+        SharedPreferences Id = getApplicationContext().getSharedPreferences(Config. USER_ID, 0);
+        SharedPreferences.Editor Ide = Id.edit();
+        SharedPreferences AId = getApplicationContext().getSharedPreferences(Config.ACEDMEY_YEAR_ID, 0);
+        SharedPreferences.Editor Ad = AId.edit();
+        editor.putString("Schoolid", String.valueOf (x));
+        Ide.putString("Studentid", String.valueOf (y));
+        Ad.putString("Acedmeyearid", String.valueOf (z));
+        editor.commit();
+        Ide.commit ();
+        Ad.commit ();
 
     }
-
-
-
-//    public void volleycall() {
+//    public void EDUCARE()
+//    {
+//        String LOGIN_URL = "http://192.168.1.17:8089/api/android/mobile/applogin/" + code.getText().toString();
+//        String LOGIN_URL1 = LOGIN_URL + "/" + email.getText().toString();
+//        String LOGIN_URL2 = LOGIN_URL1 + "/" + password.getText().toString();
+//        String LOGIN_URL3= LOGIN_URL2+"/"+  "Educare";
+//        StringRequest stringRequest = new StringRequest(Request.Method.GET, LOGIN_URL3, new Response.Listener<String>() {
 //
-//        String url = "http://rajeshwaribsr.edulines.in/api/pos/mobile/admin/insert";
-//        Map<String,String> params = new HashMap<String,String> ();
-//        params.put("FirmName",name);
-//        params.put("GSTNo", address);
-//        params.put("CityId", Cityid);
-//        params.put("Address", phone);
-//        params.put("AdminName", email);
-//        params.put("Password", password);
-//        params.put("MobileNo", firmname);
-//        params.put("EmailId", gstno);
-//        params.put("RegId", regId);
-////        params.put("AdminName",name);
-////        params.put("Address", address);
-////        params.put("MobileNo", phone);
-////        params.put("EmailId", email);
-////        params.put("Password", password);
-////        params.put("FirmName", firmname);
-////        params.put("GSTNo", gstno);
-////        params.put("BillPrefix", billprifix);
-//        Log.d(TAG,"Json:"+new JSONObject(params));
 //
-//        JsonObjectRequest  postRequest = new JsonObjectRequest(Request.Method.POST, url, new JSONObject(params),
-//                new Response.Listener<JSONObject>() {
 //
-//                    @Override
-//                    public void onResponse(JSONObject response) {
-////                        Snackbar snackbar = Snackbar.make(view, "Save Successfully", Snackbar.LENGTH_SHORT);
-////                        View snackBarView = snackbar.getView();
-////                        snackBarView.setBackgroundColor(Color.BLACK);
-////                        TextView textView = (TextView) snackBarView.findViewById(android.support.design.R.id.snackbar_text);
-////                        textView.setTextColor(Color.YELLOW);
-////                        snackbar.show();
-//                        reges.setBackgroundColor (Color.parseColor ("#006600"));
-//                        reges.setBackgroundResource (R.drawable.buttonstyle);
-//reges.setText ("Save");
-//                         //Toast.makeText (Admin_login.this, "Save Successfully",Toast.LENGTH_SHORT).show ();
-//reges.stop ();
-//                    }
-//                }, new Response.ErrorListener() {
+//            @Override
+//            public void onResponse(String response) {
 //
+//                GsonBuilder builder = new GsonBuilder();
+//                Gson mGson = builder.create();
+//                DemoModel demoModel = mGson.fromJson(response, DemoModel.class);
+//                String status = demoModel.get$id();
+//                //String status=demoModel.get$message();
+//                if (status.equals("1")) {
+//                    String schandstu = demoModel.getMessage();
+//                    String[] sch = schandstu.split("/");
+//                    String schoolId = sch[0];
+//                    String studentId = sch[1];
+//                    x = schoolId;
+//                    y = studentId;
+//
+//                    Intent intent = new Intent(Home.this, Educare.class);
+//                    intent.putExtra("obj", x);
+//                    intent.putExtra("obj2", y);
+//                    startActivity(intent);
+//
+//                    finish();
+//
+//                    //Toast.makeText(Home.this,schoolId+" and "+studentId, Toast.LENGTH_SHORT).show();
+//                }
+//            }
+//        }, new Response.ErrorListener() {
 //            @Override
 //            public void onErrorResponse(VolleyError error) {
 //
-////                Snackbar snackbar = Snackbar.make(view, "You already registered", Snackbar.LENGTH_SHORT);
-////                View snackBarView = snackbar.getView();
-////                snackBarView.setBackgroundColor(Color.BLACK);
-////                TextView textView = (TextView) snackBarView.findViewById(android.support.design.R.id.snackbar_text);
-////                textView.setTextColor(Color.YELLOW);
-////                snackbar.show();
-//                Toast.makeText (Admin_login.this, "You already registered",Toast.LENGTH_SHORT).show ();
-//            }})
-//        {
+//
+//                if (count==0)
+//                {
+//                    Toast.makeText(Home.this, "Please click again....", Toast.LENGTH_SHORT).show();
+//                }
+//                else
+//
+//                    if (count>0){
+//                    Toast.makeText(Home.this, "Wrong Cridential....", Toast.LENGTH_SHORT).show();
+//                }
+//                count=count+1;
+//            }
+//        }) {
 //            @Override
 //            public Map<String, String> getHeaders() throws AuthFailureError {
 //                HashMap<String, String> headers = new HashMap<String, String>();
-//                headers.put ("Content-Type","application/json; charset=utf-8");
+//
 //                headers.put("edulineApiKey", "ad65n562dc5t48i4edc49k93s278e370c59a08t:9k93s278e370c59a08tad65n562dc5t48i4edc4");
 //
 //                return headers;
-//            }}
-//                ;
-//        postRequest.setRetryPolicy(new RetryPolicy () {
-//            @Override
-//            public int getCurrentTimeout() {
-//                return 50000;
 //            }
 //
-//            @Override
-//            public int getCurrentRetryCount() {
-//                return 50000;
-//            }
-//
-//            @Override
-//            public void retry(VolleyError error) throws VolleyError {
-//
-//            }
-//        });
-//        RequestQueue queue = Volley.newRequestQueue(Admin_login.this);
-//        queue.add( postRequest);
-//
+//        };
+//        RequestQueue requestQueue = Volley.newRequestQueue(Home.this);
+//        requestQueue.add(stringRequest);
 //    }
 
-    @Override
-    public void onBackPressed() {
-        final Context context = this;
-        Intent i = new Intent(this, SearchRestaurent.class);
 
 
-        startActivity(i);
-    }
-    @Override
-    public void onPause() {
-
-        super.onPause();
-        savePreferences();
-    }
-    private void savePreferences() {
-        SharedPreferences settings = getSharedPreferences(PREFS_NAME,Context.MODE_PRIVATE);
-        SharedPreferences.Editor editor = settings.edit();
-        UnameValue = edUsername.getText().toString();
-        PasswordValue =showHidePasswordEditText.getText().toString();
-        editor.remove(PREF_UNAME);
-        editor.remove(PREF_PASSWORD);
-        editor.putString(PREF_UNAME,UnameValue);
-        editor.putString(PREF_PASSWORD, PasswordValue);
-        editor.putString(y1,y);
-        editor.commit();
-
-    }
-    @Override
-    public void onResume() {
-        super.onResume();
-        loadPreferences();
-    }
-    public  void  loadPreferences() {
-        SharedPreferences settings = getSharedPreferences(PREFS_NAME,
-                Context.MODE_PRIVATE);
-
-
-        UnameValue = settings.getString(PREF_UNAME,UnameValue);
-        PasswordValue = settings.getString(PREF_PASSWORD,PasswordValue);
-        x = settings.getString(r1,x);
-        y = settings.getString(y1,y);
-//        SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences (this);
-//        SharedPreferences.Editor editor = preferences.edit();
-//        editor.putString(x1,x);
-
-        edUsername.setText(UnameValue);
-        showHidePasswordEditText.setText(PasswordValue);
-//
-//        if(dboy.getBoolean("logged_in",false)){
-//            Intent intent = new Intent(Admin_login.this,Check.class);
-//            intent.putExtra("obj", x1);
-//            startActivity(intent);
-//        }
-//        else
-//
-//        if(vender.getBoolean("logged_out",false)){
-//            Intent intent = new Intent(Admin_login.this,User_Dashbord.class);
-//            intent.putExtra("obj", x1);
-//            startActivity(intent);
-//        }
-//
-
-    }
 }
-
