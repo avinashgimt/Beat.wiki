@@ -60,7 +60,7 @@ public class AssignOrders extends AppCompatActivity
 
     private void Assignorder()
     {
-        String  url="http://rajeshwaribsr.edulines.in/api/pos/mobile/deliverystatus/"+v_id;
+        String  url="http://122/api/pos/mobile/deliverystatus/"+v_id;
         StringRequest stringRequest = new StringRequest(Request.Method.GET,url, new Response.Listener<String>() {
             @Override
             public void onResponse(String response) {
